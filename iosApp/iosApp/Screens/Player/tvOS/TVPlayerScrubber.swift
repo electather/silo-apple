@@ -12,7 +12,6 @@ import SwiftUI
 struct TVPlayerScrubber: View {
     let viewModel: PlayerViewModel
     @FocusState.Binding var isFocused: Bool
-    let onMoveToTransport: () -> Void
     let onExitWhenIdle: () -> Void
 
     /// Explicit timeline-scrub mode (Select on the puck). Owned by the shell
@@ -478,14 +477,9 @@ struct TVPlayerScrubber: View {
             } else if isTimelineScrubbing, !panOwnsTimeline {
                 stepTimeline(by: scrubForwardStep)
             }
-        case .up:
+        // Down reaches the transport row natively.
+        case .up, .down:
             break
-        case .down:
-            // While a scrub is in flight, a downward swipe is almost always
-            // drag spillover, not an intent to leave — trapping it keeps the
-            // preview alive until the user commits (Select) or cancels (Menu).
-            guard !isTimelineScrubbing, !viewModel.isScrubbing else { return }
-            onMoveToTransport()
         @unknown default:
             break
         }

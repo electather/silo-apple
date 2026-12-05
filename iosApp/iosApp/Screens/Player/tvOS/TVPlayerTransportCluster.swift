@@ -14,9 +14,8 @@ struct TVPlayerTransportCluster: View {
     let onOpenHUD: () -> Void
     let onMoveToScrubber: () -> Void
     let onDismiss: () -> Void
-    /// False while the scrubber's timeline-scrub mode is active — pulls every
-    /// button out of the focus graph so a Down press/swipe on the puck finds
-    /// no target and focus stays on the scrub.
+    /// False while the timeline is scrubbing or landing a skip, so Down
+    /// stays on the timeline.
     var allowsFocus: Bool = true
 
     @FocusState.Binding var focusedButton: FocusTarget?
@@ -32,6 +31,9 @@ struct TVPlayerTransportCluster: View {
             secondaryRow
         }
         .focusSection()
+        // Always Play/Pause, not the button under the playhead or the last
+        // one focused.
+        .defaultFocus($focusedButton, .playPause, priority: .userInitiated)
         .onMoveCommand { direction in
             switch direction {
             case .up:
